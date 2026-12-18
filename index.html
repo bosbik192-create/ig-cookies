@@ -1,1 +1,127 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #151922;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --primary: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 460px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    label { display: block; font-size: 13px; margin: 12px 0 6px; color: var(--text); }
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #06131a;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1 id="title">Mini App</h1>
+      <p id="greeting">বটের সাথে যুক্ত ওয়েব ইন্টারফেস</p>
+    </div>
+
+    <div class="card">
+      <label for="inputValue">ইনপুট / তথ্য</label>
+      <input id="inputValue" type="text" placeholder="এখানে লিখুন..." />
+
+      <label for="noteValue">বিস্তারিত (ঐচ্ছিক)</label>
+      <textarea id="noteValue" placeholder="অতিরিক্ত তথ্য থাকলে লিখুন..."></textarea>
+
+      <button type="button" onclick="submitToBot()">বটে পাঠান</button>
+      <div class="status" id="status">প্রস্তুত</div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.themeParams?.bg_color) {
+        document.documentElement.style.setProperty("--bg", tg.themeParams.bg_color);
+      }
+      const user = tg.initDataUnsafe?.user;
+      if (user?.first_name) {
+        document.getElementById("greeting").textContent = `স্বাগতম, ${user.first_name}`;
+      }
+    }
+
+    function submitToBot() {
+      const value = document.getElementById("inputValue").value.trim();
+      const note = document.getElementById("noteValue").value.trim();
+      const status = document.getElementById("status");
+
+      if (!value) {
+        status.textContent = "আগে ইনপুট দিন।";
+        return;
+      }
+
+      const payload = JSON.stringify({
+        type: "mini_app_submit",
+        value,
+        note
+      });
+
+      if (tg && tg.initData) {
+        tg.sendData(payload);
+        status.textContent = "বটে পাঠানো হয়েছে।";
+      } else {
+        status.textContent = "ব্রাউজার প্রিভিউ: " + payload;
+      }
+    }
+  </script>
+</body>
+</html>
 
